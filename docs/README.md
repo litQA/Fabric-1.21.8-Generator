@@ -113,8 +113,9 @@ The checked-in wrapper uses Gradle 9.9.2 and keeps Gradle user files under `<wor
 ## Installation
 
 1. Run `.\gradlew.bat clean build`.
-2. The build copies `build\dist\generator-fabric-1.21.8.zip` into `..\apps\MCreator20263\plugins`. To install manually, copy the archive into MCreator's plugin directory.
+2. The build copies `build\dist\generator-fabric-1.21.8.zip` into `..\apps\MCreator20263\plugins`. To install manually, copy the archive into MCreator's plugin directory and restart MCreator.
 3. Create a new workspace and select **Minecraft Fabric 1.21.8 Generator**.
+4. Existing workspaces from 1.0.3.1 or older: install 1.0.4.2 first, restart MCreator, then open the workspace. The generator `subversion` is now 15; the workspace setup marker (`0.136.1/14`) no longer matches, so MCreator reruns workspacebase setup and restores `build.gradle`, `settings.gradle`, the wrapper and the other base files automatically. If the workspace was opened once with 1.0.4.2 while setup could not complete, delete `.mcreator/setupInfo` and reopen the workspace to force another setup pass.
 
 See `docs/MIGRATION-REPORT.md` for the full port status, implemented 2026.3 features and known limitations.
 See `docs/FEATURE-ALIGNMENT-REPORT.md` for the capability gap audit against the built-in NeoForge 26.3 generator.

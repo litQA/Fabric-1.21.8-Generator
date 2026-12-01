@@ -388,7 +388,8 @@ generator switch can clean the previous workspacebase and leave the new Gradle f
 project's MCreator instance also did not have the 1.21.8 plugin installed.
 
 1.0.4.2 bumps `subversion` to 15. The setup marker is now `0.136.1/15`, so opening the workspace after installing
-1.0.4.2 forces workspacebase setup to rerun and restore the Gradle files. The rebuilt ZIP was statically validated
+1.0.4.2 forces workspacebase setup to rerun and restore the Gradle files. Any future change to a workspacebase
+must bump `subversion` again; otherwise existing workspaces keep the old marker and skip setup. The rebuilt ZIP was statically validated
 (172 YAML, 1754 templates, 653 references, 889 includes); the external workspace itself was not modified by the
 agent because writing outside the session workspace required a permission that was not granted.
 
