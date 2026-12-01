@@ -18,7 +18,7 @@ Generator plugin for MCreator that produces Fabric mods for Minecraft 1.21.8.
 ## Layout
 
 ```
-plugin.json                     Plugin metadata (id, version 2026.3-1.0.3.1-beta, supported MCreator versions)
+plugin.json                     Plugin metadata (id, version 2026.3-1.0.4.2-beta, supported MCreator versions)
 LICENSE
 CHANGELOG.md                    Release notes
 docs/README.md                  This document

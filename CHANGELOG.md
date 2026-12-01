@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026.3-1.0.4.2-beta
+
+### Changes
+- Bumped the generator `subversion` to 15 so existing workspaces rerun workspacebase setup after the 2026.3
+  release workspace changes. The setup marker (`buildFileVersion=0.136.1/15`) no longer matches workspaces
+  prepared with the previous release.
+- Install the rebuilt `generator-fabric-1.21.8.zip` into the MCreator instance used by the workspace before
+  switching to `fabric-1.21.8`; the setup pass then restores the workspacebase Gradle files.
+
+### Fixes
+Fixed 1 bug(s).
+- Switching an existing workspace to the Fabric 1.21.8 generator could leave the workspace without
+  `build.gradle` and `settings.gradle`, causing `Directory ... does not contain a Gradle build` during setup.
+
 ## 2026.3-1.0.3.1-beta
 
 ### Changes

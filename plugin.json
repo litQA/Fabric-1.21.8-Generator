@@ -4,7 +4,7 @@
   "supportedversions": [202600348716, 202600399999],
   "info": {
     "name": "Minecraft Fabric 1.21.8 Generator",
-    "version": "2026.3-1.0.3.1-beta",
+    "version": "2026.3-1.0.4.2-beta",
     "description": "Fabric generator for Minecraft 1.21.8",
     "author": "LitQA",
     "credits": "Thanks Moegirl Deepseek for assistance. Based on the official Fabric-Generator-MCreator project.",

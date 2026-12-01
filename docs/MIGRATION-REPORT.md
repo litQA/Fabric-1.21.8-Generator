@@ -13,7 +13,7 @@
 | Java | 25 toolchain (MCreator JDK 25), 21 bytecode (`options.release = 21`) |
 | Gradle | 9.9.2, public distribution URL |
 | License | CC BY-NC 4.0 |
-| Version | 2026.3-1.0.3.1-beta |
+| Version | 2026.3-1.0.4.2-beta |
 
 Reference material used during the port:
 
@@ -372,13 +372,35 @@ separation. The fake plugin uses `weight: 12` (higher than this plugin), ships `
 The multi-workspace audit was also repeated with the namespaced package: all elements and files render with no
 template, `UseAnim` or wrapped `ItemStack` errors.
 
+### 7.6 Generator-switch setup marker fix
+
+An existing 2026.3 workspace switched to `fabric-1.21.8` reported:
+
+```text
+Directory '.../test-bettermelon' does not contain a Gradle build.
+```
+
+The workspace had the Fabric `gradle.properties`, wrapper and generated sources, but no
+`build.gradle`/`settings.gradle`. Its `.mcreator/setupInfo` still contained
+`buildFileVersion=0.136.1/14`, matching the 1.0.3.1 generator. MCreator skips
+`WorkspaceGeneratorSetupDialog.runSetup` when that marker already equals the generator's full version, so a
+generator switch can clean the previous workspacebase and leave the new Gradle files missing. The Forge 26.3
+project's MCreator instance also did not have the 1.21.8 plugin installed.
+
+1.0.4.2 bumps `subversion` to 15. The setup marker is now `0.136.1/15`, so opening the workspace after installing
+1.0.4.2 forces workspacebase setup to rerun and restore the Gradle files. The rebuilt ZIP was statically validated
+(172 YAML, 1754 templates, 653 references, 889 includes); the external workspace itself was not modified by the
+agent because writing outside the session workspace required a permission that was not granted.
+
 ## 8. Known Limitations
 
 - The MCreator 2026.3.48716 GUI and a full in-GUI workspace build have not yet been user-confirmed. Plugin
   loading, workspace creation, template rendering, minimal fixture generation, static validation and the Gradle
   9.9.2 plugin build are verified (section 7); the earlier EAP minimal workspace was confirmed by the user to
-  compile and start the Fabric 1.21.8 client. Regression coverage for larger workspaces and the remaining 2026.3
-  features is still pending.
+  compile and start the Fabric 1.21.8 client. The generator-switch setup marker fix in 1.0.4.2 is statically
+  validated but has not been reproduced-and-verified in the external Forge workspace, because that write required
+  permission outside this workspace. Regression coverage for larger workspaces and the remaining 2026.3 features
+  is still pending.
 - Multipart block states, dimension skybox/sun/moon rendering, loot modifiers, synced data animation/layer
   conditions, rafts, advancement item predicates and the 1.21.8 raytrace modes are not implemented; the
   corresponding element fields are excluded where the EAP model allows it, and are listed in section 4.
