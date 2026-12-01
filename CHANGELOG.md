@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026.3-1.0.3.1-beta
+
+### Changes
+- Target MCreator 2026.3 release build 2026.3.48716 (`202600348716`); the previous plugin supported the
+  2026.3 EAP build only.
+- Gradle upgraded to 9.9.2 in the plugin project and in all generated workspace wrappers, including the
+  private datapack and NeoForge base layers.
+- Fabric Loader and Fabric API constraints in generated `fabric.mod.json` now match the 1.21.8 data standard:
+  loader `>=0.20.1`, Fabric API `>=0.136.1+1.21.8`.
+- The Gradle build now copies the plugin archive into the workspace-local MCreator release plugin directory.
+  The QA archive copy is opt-in through `-PqaArchiveDir` and is the only build step that may write outside the
+  workspace.
+- Source layout follows the generator standard: `LICENSE` and `CHANGELOG.md` stay at the repository root, all
+  other documents moved to `docs/`, and the old `plugin/` source folder was retired.
+- Workspace test projects moved from `workspace/` to `workspaces/`, matching the sibling project layout.
+- Release 2026.3 template fixes ported to the Fabric datapack layer: advancement and enchantment JSON strings
+  are escaped with `?json_string`, and `pack.mcmeta` uses `StringUtils.escapeStringWithNewlines`.
+- Documentation and tool paths now refer to `plugin-branch-2026.3`, the release build and the new Gradle
+  version.
+
+### Fixes
+Fixed 3 bug(s).
+- Advancement titles and descriptions containing quotes or backslashes produced invalid JSON.
+- Enchantment descriptions containing quotes or backslashes produced invalid JSON.
+- `pack.mcmeta` descriptions containing newlines produced invalid JSON.
+
 ## 2026.3-1.0.2.1-beta
 
 ### Changes

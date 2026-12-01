@@ -1,19 +1,19 @@
-# Migration Report — Fabric 1.21.8 Generator for MCreator 2026.3 (EAP 2026344621)
+# Migration Report — Fabric 1.21.8 Generator for MCreator 2026.3
 
 ## 1. Scope and baseline
 
 | Item | Value |
 | --- | --- |
 | Baseline generator | Fabric-Generator-MCreator 1.21.8 / 2026.1-2.6.1 (upstream, `fabric-1.21.8`) |
-| Target MCreator | 2026.3.44621 EAP (`202600344621`), plugin `supportedversions` `[202600344621, 202600399999]` |
+| Target MCreator | 2026.3.48716 release (`202600348716`), plugin `supportedversions` `[202600348716, 202600399999]` |
 | Generator id | `generator-fabric-1.21.8` |
 | Minecraft | 1.21.8 |
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.136.1+1.21.8 |
 | Java | 25 toolchain (MCreator JDK 25), 21 bytecode (`options.release = 21`) |
-| Gradle | 9.8.0, public distribution URL |
+| Gradle | 9.9.2, public distribution URL |
 | License | CC BY-NC 4.0 |
-| Version | 2026.3-1.0.2.1-beta |
+| Version | 2026.3-1.0.3.1-beta |
 
 Reference material used during the port:
 
@@ -200,23 +200,48 @@ Legend: **Done** = implemented and statically validated; **Partial** = generic/s
 - Fabric Loom `1.15.5`, Fabric Loader `0.20.1`, Fabric API `0.136.1+1.21.8`.
 - Java 21 bytecode (`options.release = 21`) compiled with the MCreator JDK 25; `sourceCompatibility` and
   `targetCompatibility` are 21 so the produced mod runs on Java 21+.
-- `gradle-wrapper.properties` uses the public Gradle 9.8.0 distribution URL
-  (`https://services.gradle.org/distributions/gradle-9.8.0-bin.zip`); no local filesystem path is embedded.
-- Gradle wrapper scripts are taken from the 9.8.0 distribution and redirect `GRADLE_USER_HOME` to the
+- `gradle-wrapper.properties` uses the public Gradle 9.9.2 distribution URL
+  (`https://services.gradle.org/distributions/gradle-9.9.2-bin.zip`); no local filesystem path is embedded.
+- Gradle wrapper scripts are taken from the 9.9.2 wrapper and redirect `GRADLE_USER_HOME` to the
   generated project's `caches/gradle` directory.
 
 ## 7. Verification performed
 
-The full MCreator GUI and the Gradle build could not run in the development sandbox: the JVM reports all
-directories as non-writable (a sandbox ACL effect), which makes MCreator's JNA bootstrap, its Gradle project
-validation and `gradlew` fail before generator code runs. To verify the generator without the GUI, an offline
-smoke test drives the real MCreator 2026.3 classes directly.
+Verification ran on Windows against the MCreator 2026.3.48716 release. The plugin build uses an independent
+JDK 25 because the MCreator-bundled JDK reports `File.canWrite() == false` for the project directory under the
+development sandbox, which makes Gradle reject the project directory before any task runs. The independent JDK
+avoids that sandbox artifact; it does not change the plugin or the generated workspace.
 
-### 7.1 Offline smoke test through MCreator 2026.3 (`plugin/tools/smoke-test.ps1`)
+### 7.0 Static validation and plugin build
+
+`tools/validate.ps1 -MCreatorPath apps/MCreator20263` passed with the expected structure:
+
+```
+YAML files: 172, Freemarker templates: 1754, template references: 653, includes: 889
+Validation passed.
+```
+
+`gradlew clean build` ran with Gradle 9.9.2 and the independent JDK 25:
+
+```
+> Task :clean
+> Task :pluginZip
+> Task :archivePlugin SKIPPED
+> Task :installPlugin
+Installing plugin for MCreator 2026.3.48716 into ...\apps\MCreator20263\plugins
+BUILD SUCCESSFUL in 7s
+```
+
+The ZIP at `build/dist/generator-fabric-1.21.8.zip` contains 2073 entries (1,262,458 bytes): `plugin.json`,
+`LICENSE`, `fabric-1.21.8/` and `fabric-1.21.8-base/`, with no base-layer `generator.yaml`. The `installPlugin`
+task copied the same archive to `apps/MCreator20263/plugins`; the QA archive copy was skipped because no
+`-PqaArchiveDir` was supplied.
+
+### 7.1 Offline smoke test through MCreator 2026.3 (`tools/smoke-test.ps1`)
 
 The smoke test loads the packaged plugin with MCreator's own `PluginLoader`, constructs the generator
 configuration, creates a real workspace, renders every base template and generates a block, item and
-procedure from the fixtures in `plugin/tools/fixtures/test-min/elements`. Result of the run in this workspace:
+procedure from the fixtures in `tools/fixtures/test-min/elements`. Result of the run in this workspace:
 
 ```
   ok   plugin generator-fabric-1.21.8 loaded
@@ -250,15 +275,16 @@ is not applied in the generated files; MCreator applies it during a real workspa
 
 ### 7.2 Real-machine verification (user-confirmed)
 
-The minimal test workspace (one block, one item and one procedure) was installed on the target
-MCreator EAP 2026344621 and tested by the user. The reported result:
+The minimal test workspace (one block, one item and one procedure) was installed on the target MCreator
+2026.3 EAP 2026344621 during the pre-release cycle and tested by the user. The reported result:
 
 - the generated workspace compiles;
 - the Fabric 1.21.8 client starts successfully.
 
 This confirms end-to-end loading, workspace setup, code generation and compilation on the target MCreator build,
 including the `types.base_*` registration fix, the villager trade model change and the 2026.3 item/animation
-mapping.
+mapping. The 2026.3.48716 release classes also passed the offline smoke test and the Gradle 9.9.2 plugin build;
+the release GUI/minimal-workspace test still requires user confirmation.
 
 An additional offline audit loaded multiple test workspaces through the same MCreator 2026.3 classes and rendered
 every element in memory:
@@ -297,12 +323,12 @@ loading correctly (the multi-workspace audit found no definition or template res
 
 ### 7.4 Static checks
 
-1. `plugin/tools/validate.ps1` (static validator built against MCreator 2026.3 libraries):
+1. `tools/validate.ps1` (static validator built against MCreator 2026.3 libraries):
    - 172 YAML files parse;
    - 1754 Freemarker templates parse;
    - 653 template references and 889 includes resolve;
    - validation passes.
-2. The plugin archive is produced by `plugin/tools/build-plugin.ps1` and contains exactly one
+2. The plugin archive is produced by `tools/build-plugin.ps1` or `.\gradlew.bat pluginZip` and contains exactly one
    `generator.yaml` (`fabric-1.21.8/generator.yaml`), so the base layers are not registered as generators.
 3. The packaged archive contains `plugin.json`, `LICENSE`, the Fabric generator and both namespaced base layers
    (`fabric-1.21.8-base/datapack`, `fabric-1.21.8-base/neoforge`); no `datapack-1.21.8/` or `neoforge-1.21.8/`
@@ -312,21 +338,21 @@ Verification steps for the user:
 
 ```powershell
 # 1. Static validation
-pwsh plugin/tools/validate.ps1 -MCreatorPath "<MCreator installation>"
+pwsh .\tools\validate.ps1 -MCreatorPath "<MCreator installation>"
 
-# 2. Package the plugin
-pwsh plugin/tools/build-plugin.ps1
+# 2. Package and install the plugin
+.\gradlew.bat clean build
 
 # 3. Offline smoke test (plugin load, workspace creation, code generation)
-pwsh plugin/tools/smoke-test.ps1 -MCreatorPath "<MCreator installation>"
+pwsh .\tools\smoke-test.ps1 -MCreatorPath "<MCreator installation>"
 
-# 4. Install the ZIP from build/dist into MCreator (Preferences > Manage plugins) or copy it to
-#    %USERPROFILE%\.mcreator\plugins
+# 4. The build installs build/dist/generator-fabric-1.21.8.zip into ..\apps\MCreator20263\plugins.
+#    To install manually, copy the ZIP through MCreator's plugin manager.
 
 # 5. Create a Fabric 1.21.8 workspace with a block, an item and a procedure, then generate and build.
 
 # 6. Build a workspace with all caches redirected to <workspace>/caches/gradle
-pwsh plugin/tools/verify-workspace.ps1 -Workspace "<generated workspace>" -Tasks build
+pwsh .\tools\verify-workspace.ps1 -Workspace "<generated workspace>" -Tasks build
 ```
 
 ### 7.5 Coexistence test
@@ -346,12 +372,13 @@ separation. The fake plugin uses `weight: 12` (higher than this plugin), ships `
 The multi-workspace audit was also repeated with the namespaced package: all elements and files render with no
 template, `UseAnim` or wrapped `ItemStack` errors.
 
-## 8. Known limitations
+## 8. Known Limitations
 
-- The MCreator GUI and `gradlew build` could not be executed in this sandbox (see section 7); plugin loading,
-  workspace creation and code generation were verified through the offline smoke test, and the minimal
-  block/item/procedure workspace was confirmed by the user to compile and start the Fabric 1.21.8 client.
-  Regression coverage for larger workspaces and the remaining 2026.3 features is still pending.
+- The MCreator 2026.3.48716 GUI and a full in-GUI workspace build have not yet been user-confirmed. Plugin
+  loading, workspace creation, template rendering, minimal fixture generation, static validation and the Gradle
+  9.9.2 plugin build are verified (section 7); the earlier EAP minimal workspace was confirmed by the user to
+  compile and start the Fabric 1.21.8 client. Regression coverage for larger workspaces and the remaining 2026.3
+  features is still pending.
 - Multipart block states, dimension skybox/sun/moon rendering, loot modifiers, synced data animation/layer
   conditions, rafts, advancement item predicates and the 1.21.8 raytrace modes are not implemented; the
   corresponding element fields are excluded where the EAP model allows it, and are listed in section 4.
@@ -362,7 +389,7 @@ template, `UseAnim` or wrapped `ItemStack` errors.
 - The `fabric-1.21.8-base/neoforge` base layer is a private resource superset. It is never used by the Fabric base
   templates, but its NeoForge files remain inside the archive to keep inherited definition paths resolvable. No
   generated Fabric code references `net.neoforged`.
-- The Gradle wrappers and templates contain no local filesystem paths. They use the public Gradle 9.8.0
+- The Gradle wrappers and templates contain no local filesystem paths. They use the public Gradle 9.9.2
   distribution URL and redirect `GRADLE_USER_HOME` to the generated project's `caches/gradle`; offline builds
   must provide the distribution through a wrapper override or a pre-populated project cache, not through a
   path committed to the plugin.

@@ -5,6 +5,12 @@ plugins {
 group = 'net.mcreator.plugin'
 version = project.property('plugin_version')
 
+def mcreatorVersion = providers.gradleProperty('mcreator_version').getOrElse('2026.3.48716')
+def mcreatorInstallDir = providers.gradleProperty('mcreatorInstallDir')
+        .orElse(providers.gradleProperty('mcreator_install_dir'))
+        .getOrElse('../apps/MCreator20263/plugins')
+def qaArchiveDir = providers.gradleProperty('qaArchiveDir').orNull
+
 // The plugin archive is a plain zip: plugin.json and LICENSE at the archive root plus the generator
 // definitions in the fabric-1.21.8 directory. The fabric-1.21.8-base directory contains the private
 // datapack and neoforge layers imported by fabric-1.21.8/generator.yaml; they deliberately have no
@@ -14,8 +20,10 @@ tasks.register('pluginZip', Zip) {
     group = 'build'
     description = 'Packages the generator plugin archive expected by MCreator.'
 
-    archiveFileName = "generator-fabric-1.21.8.zip"
+    archiveFileName = 'generator-fabric-1.21.8.zip'
     destinationDirectory = layout.buildDirectory.dir('dist')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
 
     from('plugin.json')
     from('LICENSE')
@@ -25,13 +33,51 @@ tasks.register('pluginZip', Zip) {
     }
 }
 
-tasks.named('build') {
+// MCreator reads generators from its plugins directory. The target is relative to this project so a
+// cloned workspace stays portable; override it with -PmcreatorInstallDir=<path> when needed.
+tasks.register('installPlugin', Copy) {
+    group = 'build'
+    description = 'Copies the plugin archive into the local MCreator release plugin directory.'
+
+    def targetDir = file(mcreatorInstallDir)
     dependsOn 'pluginZip'
+    onlyIf { targetDir.parentFile.isDirectory() }
+    from(layout.buildDirectory.dir('dist')) {
+        include '*.zip'
+    }
+    into(targetDir)
+    doFirst {
+        println "Installing plugin for MCreator ${mcreatorVersion} into ${targetDir}"
+    }
+}
+
+// The QA archive is outside the workspace. Keep the path out of the repository and pass it only for
+// QA builds: -PqaArchiveDir=<directory>. A normal build skips this task.
+tasks.register('archivePlugin', Copy) {
+    group = 'build'
+    description = 'Copies the plugin archive into the QA archive when -PqaArchiveDir is provided.'
+
+    dependsOn 'pluginZip'
+    onlyIf { qaArchiveDir != null && !qaArchiveDir.trim().isEmpty() }
+    from(layout.buildDirectory.dir('dist')) {
+        include '*.zip'
+    }
+    into(qaArchiveDir ?: layout.buildDirectory.dir('qa-archive-skipped'))
+    doFirst {
+        println "Archiving plugin for MCreator ${mcreatorVersion} into ${qaArchiveDir}"
+    }
+}
+
+tasks.named('build') {
+    dependsOn 'pluginZip', 'installPlugin', 'archivePlugin'
 }
 
 tasks.register('printPluginArchive') {
     dependsOn 'pluginZip'
     doLast {
-        println "Plugin archive: ${tasks.named('pluginZip').get().archiveFile.get().asFile}"
+        def archive = tasks.named('pluginZip').get().archiveFile.get().asFile
+        println "Plugin archive: ${archive}"
+        println "MCreator release: ${mcreatorVersion}"
+        println "Local install target: ${file(mcreatorInstallDir)}"
     }
 }

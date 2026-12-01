@@ -38,10 +38,10 @@
 	"${modid}.mixins.json"
   ],
   "depends": {
-	"fabricloader": ">=0.18.4",
+	"fabricloader": ">=0.20.1",
 	"minecraft": "~${generator.getGeneratorMinecraftVersion()}",
 	"java": ">=21",
-	"fabric-api": "*"<#if settings.getRequiredMods()?has_content>,</#if>
+	"fabric-api": ">=0.136.1+1.21.8"<#if settings.getRequiredMods()?has_content>,</#if>
 	<#list settings.getRequiredMods() as e>
 	"${e}": "${(settings.getVersionRange(e) == '[0,)')?then('*', settings.getVersionRange(e))}"<#sep>,
 	</#list>

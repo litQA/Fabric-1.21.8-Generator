@@ -1,7 +1,7 @@
 # Offline smoke test: loads the packaged plugin through the real MCreator 2026.3 classes, creates a
 # workspace, renders every base template and generates a block, item and procedure. Gradle is not used.
 #
-# Usage: pwsh plugin/tools/smoke-test.ps1 -MCreatorPath <path> [-PluginZip <path>]
+# Usage: pwsh plugin-branch-2026.3/tools/smoke-test.ps1 -MCreatorPath <path> [-PluginZip <path>]
 param(
     [string]$MCreatorPath = $env:MCREATOR_PATH,
     [string]$PluginZip = ''

@@ -2,16 +2,26 @@
 
 - 审计对象：`Fabric_Generator_1.21.8` 源码工作区
 - 审计依据：`user_docs/standards-generator.md`（2026-11 更新版）
-- 审计日期：2026-11-14
-- 审计范围：`plugin/src`、`plugin/tools`、`plugin` 根配置与文档、工作区根文档
-- 排除项：`.git/`、`build/`、`.gradle/`、`caches/`、`Reference resources/`、生成物 `workspace/`
+- 审计日期：2026-12-01（2026.3 正式版复核）
+- 审计范围：`plugin-branch-2026.3/src`、`plugin-branch-2026.3/tools`、插件根配置与文档、工作区根目录
+- 排除项：`.git/`、`build/`、`.gradle/`、`caches/`、`reference_resources/`、`workspaces/`
 - 结论（修复前）：**存在 3 处本地绝对路径（模板会阻断分发，插件 wrapper 会阻断换机构建，另一处为死配置），另有 3 处工具脚本默认/示例路径、1 处插件外 fixture 依赖、2 类文档示例和 1 项缓存重定向缺口。**
-- 修复状态：**已修复，版本 `2026.3-1.0.2.1-beta`**。本报告保留修复前证据用于追溯；修复记录见下节。
+- 修复状态：**已修复，版本 `2026.3-1.0.3.1-beta`**。本报告保留修复前证据用于追溯；修复记录见下节。
 - 脱敏更新：2026-11-17，移除测试工作区名称、mod id 和元素数量，仅保留“测试工作区”泛称。
+- 复核更新：2026-12-01，源码根目录迁移到 `plugin-branch-2026.3`，Gradle 统一为 9.9.2，QA 归档改为显式参数。
 
-> 说明：检测到的真实盘符和用户目录已在本文中用 `<local-workspace>`、`<local-drive>`、`<user-home>` 脱敏；文件和行号均为修复前源码中的实际位置。
+> 说明：检测到的真实盘符和用户目录已在本文中用 `<local-workspace>`、`<local-drive>`、`<user-home>` 脱敏；文件和行号均为修复前源码中的实际位置。历史章节中的 `plugin/` 指迁移前的旧源码根目录。
 
-## 0. 修复记录（2026.3-1.0.2.1-beta）
+## 0. 修复记录（2026.3-1.0.3.1-beta 复核）
+
+- 源码根目录从 `plugin/` 迁移到 `plugin-branch-2026.3/`；旧目录已废弃。
+- 根目录只保留 `LICENSE` 与 `CHANGELOG.md`，其余文档移入 `docs/`；重复的根 `LICENSE` 已删除。
+- 插件工程与三个 workspacebase 的 `distributionUrl` 统一为公共地址 `https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip`。
+- 插件根 `gradlew` / `gradlew.bat` 在未设置 `GRADLE_USER_HOME` 时使用相对路径 `..\caches\gradle`；生成的 workspacebase 继续使用工程内 `caches/gradle`。
+- `build.gradle` 的 MCreator 安装目录默认值为相对路径 `../apps/MCreator20263/plugins`；QA 归档目录通过 `-PqaArchiveDir` 传入，仓库内没有 QA 盘符路径。
+- 工具与文档中的 `plugin/...`、EAP 2026344621、Gradle 9.8.0 引用更新为 `plugin-branch-2026.3/...`、MCreator 2026.3.48716、Gradle 9.9.2。
+
+## 0. 历史修复记录（2026.3-1.0.2.1-beta）
 
 - 四个 `gradle-wrapper.properties` 的 `distributionUrl` 全部改为公共地址 `https\://services.gradle.org/distributions/gradle-9.8.0-bin.zip`；不再引用 `Reference resources`。
 - 删除 `plugin/gradle.properties` 中未被消费的 `gradle_distribution_url`。

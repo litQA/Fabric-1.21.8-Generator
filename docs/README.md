@@ -11,19 +11,20 @@ Generator plugin for MCreator that produces Fabric mods for Minecraft 1.21.8.
 | Fabric Loader | 0.20.1 |
 | Fabric API | 0.136.1+1.21.8 |
 | Java | 25 toolchain, 21 bytecode |
-| Gradle | 9.8.0 |
+| Gradle | 9.9.2 |
 | Author | LitQA |
 | License | CC BY-NC 4.0 |
 
 ## Layout
 
 ```
-plugin.json                     Plugin metadata (id, version 2026.3-1.0.2.1-beta, supported MCreator versions)
+plugin.json                     Plugin metadata (id, version 2026.3-1.0.3.1-beta, supported MCreator versions)
 LICENSE
-README.md                       This document
 CHANGELOG.md                    Release notes
-MIGRATION-REPORT.md             Port status, 2026.3 feature status and known limitations
-FEATURE-ALIGNMENT-REPORT.md     Capability gap audit against the NeoForge 26.3 generator
+docs/README.md                  This document
+docs/MIGRATION-REPORT.md        Port status, 2026.3 feature status and known limitations
+docs/FEATURE-ALIGNMENT-REPORT.md  Capability gap audit against the NeoForge 26.3 generator
+docs/LOCAL-PATH-AUDIT.md        Local-path and portability audit
 build.gradle, settings.gradle, gradle.properties, gradlew*, gradle/wrapper/
 fabric-1.21.8/                  Fabric generator: generator.yaml, definitions, templates, procedures, triggers
 fabric-1.21.8-base/datapack/    Private datapack base layer (no generator.yaml, imported by path)
@@ -83,35 +84,40 @@ generated with both installed contained no fake content.
 
 ## Local commands
 
-Run these from the repository root:
+Run these from the repository root (`plugin-branch-2026.3`):
 
 ```powershell
 # Parse every shipped YAML definition and Freemarker template and verify template references
-pwsh .\plugin\tools\validate.ps1 -MCreatorPath "<MCreator installation>"
+pwsh .\tools\validate.ps1 -MCreatorPath "<MCreator installation>"
 
-# Package plugin\build\dist\generator-fabric-1.21.8.zip
-pwsh .\plugin\tools\build-plugin.ps1
+# Package, install into .\apps\MCreator20263\plugins and run the remaining build tasks
+.\gradlew.bat clean build
+
+# Package only, using the PowerShell fallback
+pwsh .\tools\build-plugin.ps1
 
 # Offline smoke test: plugin load, workspace creation and code generation through MCreator 2026.3 classes
-pwsh .\plugin\tools\smoke-test.ps1 -MCreatorPath "<MCreator installation>"
+pwsh .\tools\smoke-test.ps1 -MCreatorPath "<MCreator installation>"
 
 # Build a generated workspace with Gradle caches redirected to <workspace>/caches/gradle
-pwsh .\plugin\tools\verify-workspace.ps1 -Workspace "<generated workspace>" -Tasks build
+pwsh .\tools\verify-workspace.ps1 -Workspace "<generated workspace>" -Tasks build
+
+# QA archive: only this build writes outside the workspace
+.\gradlew.bat build -PqaArchiveDir="<QA archive directory>"
 ```
 
-`validate.ps1` and `smoke-test.ps1` require `-MCreatorPath` (or the `MCREATOR_PATH` environment variable) pointing at the MCreator EAP installation. Their Gradle and workspace paths are resolved relative to the plugin directory.
+`validate.ps1` and `smoke-test.ps1` require `-MCreatorPath` (or the `MCREATOR_PATH` environment variable) pointing at the MCreator 2026.3 release installation. Their Gradle and workspace paths are resolved relative to the plugin directory.
+
+The checked-in wrapper uses Gradle 9.9.2 and keeps Gradle user files under `<workspace>/caches/gradle` unless `GRADLE_USER_HOME` is already set. The QA archive path is not hardcoded: pass `-PqaArchiveDir` only for a QA build, and keep that path out of committed files.
 
 ## Installation
 
-1. Run `pwsh .\plugin\tools\build-plugin.ps1`.
-2. Install `plugin\build\dist\generator-fabric-1.21.8.zip` through MCreator's plugin manager, or copy it directly:
-   ```powershell
-   Copy-Item .\plugin\build\dist\generator-fabric-1.21.8.zip "$env:USERPROFILE\.mcreator\plugins" -Force
-   ```
+1. Run `.\gradlew.bat clean build`.
+2. The build copies `build\dist\generator-fabric-1.21.8.zip` into `..\apps\MCreator20263\plugins`. To install manually, copy the archive into MCreator's plugin directory.
 3. Create a new workspace and select **Minecraft Fabric 1.21.8 Generator**.
 
-See `MIGRATION-REPORT.md` for the full port status, implemented 2026.3 features and known limitations.
-See `FEATURE-ALIGNMENT-REPORT.md` for the capability gap audit against the built-in NeoForge 26.3 generator.
+See `docs/MIGRATION-REPORT.md` for the full port status, implemented 2026.3 features and known limitations.
+See `docs/FEATURE-ALIGNMENT-REPORT.md` for the capability gap audit against the built-in NeoForge 26.3 generator.
 
 ## DSH Empowers Accelerated Plugin Development
 

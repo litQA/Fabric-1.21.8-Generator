@@ -1,5 +1,5 @@
 # Compiles and runs the static generator validator against the shipped resources.
-# Requires the MCreator EAP installation (for the JDK and the Freemarker / SnakeYAML libraries).
+# Requires the MCreator 2026.3 release installation (for the JDK and the Freemarker / SnakeYAML libraries).
 param(
     [string]$MCreatorPath = $env:MCREATOR_PATH
 )
