@@ -231,7 +231,7 @@ BUILD SUCCESSFUL in 7s
 
 The ZIP at `build/dist/generator-fabric-1.21.8.zip` contains 2073 entries (1,262,459 bytes): `plugin.json`,
 `LICENSE`, `fabric-1.21.8/` and `fabric-1.21.8-base/`, with no base-layer `generator.yaml`. The build only
-writes under `build/`; installation into MCreator and QA archiving are manual copy steps.
+writes under `build/`; installation into MCreator and release archiving are manual copy steps.
 
 ### 7.1 Offline smoke test through MCreator 2026.3 (`tools/smoke-test.ps1`)
 

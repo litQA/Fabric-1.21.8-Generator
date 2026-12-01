@@ -6,8 +6,6 @@
 - Bumped the generator `subversion` to 15 so existing workspaces rerun workspacebase setup after the 2026.3
   release workspace changes. The setup marker (`buildFileVersion=0.136.1/15`) no longer matches workspaces
   prepared with the previous release.
-- Copy the rebuilt `generator-fabric-1.21.8.zip` manually into the MCreator instance used by the workspace
-  before switching to `fabric-1.21.8`; the setup pass then restores the workspacebase Gradle files.
 
 ### Fixes
 Fixed 1 bug(s).
@@ -23,15 +21,8 @@ Fixed 1 bug(s).
   private datapack and NeoForge base layers.
 - Fabric Loader and Fabric API constraints in generated `fabric.mod.json` now match the 1.21.8 data standard:
   loader `>=0.20.1`, Fabric API `>=0.136.1+1.21.8`.
-- The Gradle build produces only the plugin archive under `build/dist/`. Installation into MCreator and QA
-  archiving are manual copy steps, so the build never writes outside the source workspace.
-- Source layout follows the generator standard: `LICENSE` and `CHANGELOG.md` stay at the repository root, all
-  other documents moved to `docs/`, and the old `plugin/` source folder was retired.
-- Workspace test projects moved from `workspace/` to `workspaces/`, matching the sibling project layout.
 - Release 2026.3 template fixes ported to the Fabric datapack layer: advancement and enchantment JSON strings
   are escaped with `?json_string`, and `pack.mcmeta` uses `StringUtils.escapeStringWithNewlines`.
-- Documentation and tool paths now refer to `plugin-branch-2026.3`, the release build and the new Gradle
-  version.
 
 ### Fixes
 Fixed 3 bug(s).
@@ -48,7 +39,7 @@ Fixed 3 bug(s).
   distribution and dependency caches stay inside the generated project.
 - Validation and smoke-test scripts resolve the MCreator installation from `-MCreatorPath` or the
   `MCREATOR_PATH` environment variable; the workspace-relative tool paths are derived from the plugin directory.
-- The offline smoke-test fixtures are bundled under `plugin/tools/fixtures`, so the plugin directory remains
+- The offline smoke-test fixtures are bundled inside the plugin project, so the plugin directory remains
   self-contained.
 - Documentation examples use placeholders instead of drive-letter paths, and the obsolete pre-2026.3 delivery
   document is marked as superseded.
@@ -61,7 +52,8 @@ Fixed 6 bug(s).
 - The Fabric workspace template embedded an absolute local Gradle distribution URL, so every generated project
   inherited a path that only existed on the development machine.
 - The plugin's own Gradle wrapper embedded the same absolute local distribution URL.
-- `plugin/gradle.properties` retained an unused `gradle_distribution_url` property with an absolute local path.
+- The plugin project's `gradle.properties` retained an unused `gradle_distribution_url` property with an
+  absolute local path.
 - `validate.ps1` and `smoke-test.ps1` defaulted `MCreatorPath` to a hard-coded drive path.
 - README and MIGRATION-REPORT examples and explanations still described local absolute Gradle paths as required.
 - The smoke test depended on a fixture directory outside the plugin directory.

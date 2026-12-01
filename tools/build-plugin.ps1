@@ -5,7 +5,7 @@
 # cannot collide with other 1.21.8 generator plugins.
 #
 # The Gradle build performs the same packaging. This script only creates the archive; after it
-# completes, copy the ZIP to the target MCreator and QA locations manually.
+# completes, copy the ZIP to the target MCreator and release archive locations manually.
 
 [CmdletBinding()]
 param()

@@ -29,8 +29,8 @@ tasks.register('pluginZip', Zip) {
     }
 }
 
-// Installation and QA archiving are deliberate manual steps. The build only produces the archive so
-// it never writes outside the source workspace.
+// Installation and release archiving are deliberate manual steps. The build only produces the archive
+// so it never writes outside the source workspace.
 tasks.named('build') {
     dependsOn 'pluginZip'
 }
@@ -41,6 +41,6 @@ tasks.register('printPluginArchive') {
         def archive = tasks.named('pluginZip').get().archiveFile.get().asFile
         println "Plugin archive: ${archive}"
         println "MCreator release: ${mcreatorVersion}"
-        println "Copy the archive to the MCreator plugins directory and the QA archive manually."
+        println "Copy the archive to the MCreator plugins directory and any release archive manually."
     }
 }
