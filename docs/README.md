@@ -24,7 +24,6 @@ CHANGELOG.md                    Release notes
 docs/README.md                  This document
 docs/MIGRATION-REPORT.md        Port status, 2026.3 feature status and known limitations
 docs/FEATURE-ALIGNMENT-REPORT.md  Capability gap audit against the NeoForge 26.3 generator
-docs/LOCAL-PATH-AUDIT.md        Local-path and portability audit
 build.gradle, settings.gradle, gradle.properties, gradlew*, gradle/wrapper/
 fabric-1.21.8/                  Fabric generator: generator.yaml, definitions, templates, procedures, triggers
 fabric-1.21.8-base/datapack/    Private datapack base layer (no generator.yaml, imported by path)
@@ -90,7 +89,7 @@ Run these from the repository root (`plugin-branch-2026.3`):
 # Parse every shipped YAML definition and Freemarker template and verify template references
 pwsh .\tools\validate.ps1 -MCreatorPath "<MCreator installation>"
 
-# Package, install into .\apps\MCreator20263\plugins and run the remaining build tasks
+# Package, install into the configured MCreator plugins directory, and run the remaining build tasks
 .\gradlew.bat clean build
 
 # Package only, using the PowerShell fallback
@@ -113,7 +112,7 @@ The checked-in wrapper uses Gradle 9.9.2 and keeps Gradle user files under `<wor
 ## Installation
 
 1. Run `.\gradlew.bat clean build`.
-2. The build copies `build\dist\generator-fabric-1.21.8.zip` into `..\apps\MCreator20263\plugins`. To install manually, copy the archive into MCreator's plugin directory and restart MCreator.
+2. The build copies `build\dist\generator-fabric-1.21.8.zip` into the MCreator plugins directory configured by `mcreator_install_dir` (or `-PmcreatorInstallDir`). The default is `..\apps\<mcreator_version>\plugins`; if the local MCreator directory has a different name, pass `-PmcreatorInstallDir=..\apps\<install>\plugins`. To install manually, copy the archive into MCreator's plugin directory and restart MCreator.
 3. Create a new workspace and select **Minecraft Fabric 1.21.8 Generator**.
 4. Existing workspaces from 1.0.3.1 or older: install 1.0.4.2 first, restart MCreator, then open the workspace. The generator `subversion` is now 15; the workspace setup marker (`0.136.1/14`) no longer matches, so MCreator reruns workspacebase setup and restores `build.gradle`, `settings.gradle`, the wrapper and the other base files automatically. If the workspace was opened once with 1.0.4.2 while setup could not complete, delete `.mcreator/setupInfo` and reopen the workspace to force another setup pass.
 

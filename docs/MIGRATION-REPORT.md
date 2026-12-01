@@ -214,7 +214,7 @@ avoids that sandbox artifact; it does not change the plugin or the generated wor
 
 ### 7.0 Static validation and plugin build
 
-`tools/validate.ps1 -MCreatorPath apps/MCreator20263` passed with the expected structure:
+`tools/validate.ps1 -MCreatorPath "<MCreator installation>"` passed with the expected structure:
 
 ```
 YAML files: 172, Freemarker templates: 1754, template references: 653, includes: 889
@@ -228,13 +228,13 @@ Validation passed.
 > Task :pluginZip
 > Task :archivePlugin SKIPPED
 > Task :installPlugin
-Installing plugin for MCreator 2026.3.48716 into ...\apps\MCreator20263\plugins
+Installing plugin for MCreator 2026.3.48716 into the configured MCreator plugins directory
 BUILD SUCCESSFUL in 7s
 ```
 
 The ZIP at `build/dist/generator-fabric-1.21.8.zip` contains 2073 entries (1,262,458 bytes): `plugin.json`,
 `LICENSE`, `fabric-1.21.8/` and `fabric-1.21.8-base/`, with no base-layer `generator.yaml`. The `installPlugin`
-task copied the same archive to `apps/MCreator20263/plugins`; the QA archive copy was skipped because no
+task copied the same archive to the configured MCreator plugins directory; the QA archive copy was skipped because no
 `-PqaArchiveDir` was supplied.
 
 ### 7.1 Offline smoke test through MCreator 2026.3 (`tools/smoke-test.ps1`)
@@ -346,7 +346,7 @@ pwsh .\tools\validate.ps1 -MCreatorPath "<MCreator installation>"
 # 3. Offline smoke test (plugin load, workspace creation, code generation)
 pwsh .\tools\smoke-test.ps1 -MCreatorPath "<MCreator installation>"
 
-# 4. The build installs build/dist/generator-fabric-1.21.8.zip into ..\apps\MCreator20263\plugins.
+# 4. The build installs build/dist/generator-fabric-1.21.8.zip into the configured MCreator plugins directory.
 #    To install manually, copy the ZIP through MCreator's plugin manager.
 
 # 5. Create a Fabric 1.21.8 workspace with a block, an item and a procedure, then generate and build.
@@ -377,15 +377,15 @@ template, `UseAnim` or wrapped `ItemStack` errors.
 An existing 2026.3 workspace switched to `fabric-1.21.8` reported:
 
 ```text
-Directory '.../test-bettermelon' does not contain a Gradle build.
+Directory '<workspace>' does not contain a Gradle build.
 ```
 
 The workspace had the Fabric `gradle.properties`, wrapper and generated sources, but no
 `build.gradle`/`settings.gradle`. Its `.mcreator/setupInfo` still contained
 `buildFileVersion=0.136.1/14`, matching the 1.0.3.1 generator. MCreator skips
 `WorkspaceGeneratorSetupDialog.runSetup` when that marker already equals the generator's full version, so a
-generator switch can clean the previous workspacebase and leave the new Gradle files missing. The Forge 26.3
-project's MCreator instance also did not have the 1.21.8 plugin installed.
+generator switch can clean the previous workspacebase and leave the new Gradle files missing. The MCreator
+instance that opened the workspace also did not have the 1.21.8 plugin installed.
 
 1.0.4.2 bumps `subversion` to 15. The setup marker is now `0.136.1/15`, so opening the workspace after installing
 1.0.4.2 forces workspacebase setup to rerun and restore the Gradle files. Any future change to a workspacebase

@@ -5,12 +5,13 @@
 # cannot collide with other 1.21.8 generator plugins.
 #
 # The Gradle build performs the same packaging and also installs the archive into MCreator. This
-# script remains available for environments that cannot run Gradle; pass -QaArchiveDir only for a
-# QA build that must be archived outside the workspace.
+# script remains available for environments that cannot run Gradle; pass -InstallDir when the local
+# MCreator directory is not apps/<mcreator_version>, and pass -QaArchiveDir only for a QA build that
+# must be archived outside the workspace.
 
 [CmdletBinding()]
 param(
-    [string]$InstallDir = (Join-Path (Split-Path -Parent $PSScriptRoot) '../apps/MCreator20263/plugins'),
+    [string]$InstallDir = (Join-Path (Split-Path -Parent $PSScriptRoot) '../apps/2026.3.48716/plugins'),
     [string]$QaArchiveDir
 )
 

@@ -8,7 +8,7 @@ version = project.property('plugin_version')
 def mcreatorVersion = providers.gradleProperty('mcreator_version').getOrElse('2026.3.48716')
 def mcreatorInstallDir = providers.gradleProperty('mcreatorInstallDir')
         .orElse(providers.gradleProperty('mcreator_install_dir'))
-        .getOrElse('../apps/MCreator20263/plugins')
+        .getOrElse("../apps/${mcreatorVersion}/plugins")
 def qaArchiveDir = providers.gradleProperty('qaArchiveDir').orNull
 
 // The plugin archive is a plain zip: plugin.json and LICENSE at the archive root plus the generator
