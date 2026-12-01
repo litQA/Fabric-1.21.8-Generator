@@ -4,16 +4,11 @@
 # generator.yaml, so MCreator does not list them as separate generators, and their namespaced paths
 # cannot collide with other 1.21.8 generator plugins.
 #
-# The Gradle build performs the same packaging and also installs the archive into MCreator. This
-# script remains available for environments that cannot run Gradle; pass -InstallDir when the local
-# MCreator directory is not apps/<mcreator_version>, and pass -QaArchiveDir only for a QA build that
-# must be archived outside the workspace.
+# The Gradle build performs the same packaging. This script only creates the archive; after it
+# completes, copy the ZIP to the target MCreator and QA locations manually.
 
 [CmdletBinding()]
-param(
-    [string]$InstallDir = (Join-Path (Split-Path -Parent $PSScriptRoot) '../apps/2026.3.48716/plugins'),
-    [string]$QaArchiveDir
-)
+param()
 
 $ErrorActionPreference = 'Stop'
 
@@ -43,24 +38,6 @@ if (Test-Path $archive) { Remove-Item $archive -Force }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($stageDir, $archive, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 Remove-Item $stageDir -Recurse -Force
-
-$resolvedInstallDir = if ([System.IO.Path]::IsPathRooted($InstallDir)) {
-    [System.IO.Path]::GetFullPath($InstallDir)
-} else {
-    [System.IO.Path]::GetFullPath((Join-Path $pluginRoot $InstallDir))
-}
-if (Test-Path (Split-Path -Parent $resolvedInstallDir)) {
-    New-Item -ItemType Directory -Force -Path $resolvedInstallDir | Out-Null
-    Copy-Item $archive $resolvedInstallDir -Force
-    Write-Host "Installed plugin to $resolvedInstallDir"
-}
-
-if ($QaArchiveDir -and $QaArchiveDir.Trim()) {
-    $resolvedQaDir = [System.IO.Path]::GetFullPath($QaArchiveDir)
-    New-Item -ItemType Directory -Force -Path $resolvedQaDir | Out-Null
-    Copy-Item $archive $resolvedQaDir -Force
-    Write-Host "Archived plugin to $resolvedQaDir"
-}
 
 $size = (Get-Item $archive).Length
 Write-Host ("Packaged {0} ({1:N0} KB)" -f $archive, ($size / 1KB))

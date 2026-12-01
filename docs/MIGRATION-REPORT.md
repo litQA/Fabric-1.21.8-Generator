@@ -226,16 +226,12 @@ Validation passed.
 ```
 > Task :clean
 > Task :pluginZip
-> Task :archivePlugin SKIPPED
-> Task :installPlugin
-Installing plugin for MCreator 2026.3.48716 into the configured MCreator plugins directory
 BUILD SUCCESSFUL in 7s
 ```
 
-The ZIP at `build/dist/generator-fabric-1.21.8.zip` contains 2073 entries (1,262,458 bytes): `plugin.json`,
-`LICENSE`, `fabric-1.21.8/` and `fabric-1.21.8-base/`, with no base-layer `generator.yaml`. The `installPlugin`
-task copied the same archive to the configured MCreator plugins directory; the QA archive copy was skipped because no
-`-PqaArchiveDir` was supplied.
+The ZIP at `build/dist/generator-fabric-1.21.8.zip` contains 2073 entries (1,262,459 bytes): `plugin.json`,
+`LICENSE`, `fabric-1.21.8/` and `fabric-1.21.8-base/`, with no base-layer `generator.yaml`. The build only
+writes under `build/`; installation into MCreator and QA archiving are manual copy steps.
 
 ### 7.1 Offline smoke test through MCreator 2026.3 (`tools/smoke-test.ps1`)
 
@@ -340,14 +336,13 @@ Verification steps for the user:
 # 1. Static validation
 pwsh .\tools\validate.ps1 -MCreatorPath "<MCreator installation>"
 
-# 2. Package and install the plugin
+# 2. Build the plugin archive (no install step)
 .\gradlew.bat clean build
 
 # 3. Offline smoke test (plugin load, workspace creation, code generation)
 pwsh .\tools\smoke-test.ps1 -MCreatorPath "<MCreator installation>"
 
-# 4. The build installs build/dist/generator-fabric-1.21.8.zip into the configured MCreator plugins directory.
-#    To install manually, copy the ZIP through MCreator's plugin manager.
+# 4. Copy build/dist/generator-fabric-1.21.8.zip manually into MCreator's plugins directory.
 
 # 5. Create a Fabric 1.21.8 workspace with a block, an item and a procedure, then generate and build.
 

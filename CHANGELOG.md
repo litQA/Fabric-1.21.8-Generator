@@ -6,8 +6,8 @@
 - Bumped the generator `subversion` to 15 so existing workspaces rerun workspacebase setup after the 2026.3
   release workspace changes. The setup marker (`buildFileVersion=0.136.1/15`) no longer matches workspaces
   prepared with the previous release.
-- Install the rebuilt `generator-fabric-1.21.8.zip` into the MCreator instance used by the workspace before
-  switching to `fabric-1.21.8`; the setup pass then restores the workspacebase Gradle files.
+- Copy the rebuilt `generator-fabric-1.21.8.zip` manually into the MCreator instance used by the workspace
+  before switching to `fabric-1.21.8`; the setup pass then restores the workspacebase Gradle files.
 
 ### Fixes
 Fixed 1 bug(s).
@@ -23,9 +23,8 @@ Fixed 1 bug(s).
   private datapack and NeoForge base layers.
 - Fabric Loader and Fabric API constraints in generated `fabric.mod.json` now match the 1.21.8 data standard:
   loader `>=0.20.1`, Fabric API `>=0.136.1+1.21.8`.
-- The Gradle build now copies the plugin archive into the workspace-local MCreator release plugin directory.
-  The QA archive copy is opt-in through `-PqaArchiveDir` and is the only build step that may write outside the
-  workspace.
+- The Gradle build produces only the plugin archive under `build/dist/`. Installation into MCreator and QA
+  archiving are manual copy steps, so the build never writes outside the source workspace.
 - Source layout follows the generator standard: `LICENSE` and `CHANGELOG.md` stay at the repository root, all
   other documents moved to `docs/`, and the old `plugin/` source folder was retired.
 - Workspace test projects moved from `workspace/` to `workspaces/`, matching the sibling project layout.

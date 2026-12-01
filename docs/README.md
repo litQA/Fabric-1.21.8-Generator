@@ -89,7 +89,7 @@ Run these from the repository root (`plugin-branch-2026.3`):
 # Parse every shipped YAML definition and Freemarker template and verify template references
 pwsh .\tools\validate.ps1 -MCreatorPath "<MCreator installation>"
 
-# Package, install into the configured MCreator plugins directory, and run the remaining build tasks
+# Build the plugin archive; installation and QA archiving are manual steps
 .\gradlew.bat clean build
 
 # Package only, using the PowerShell fallback
@@ -100,19 +100,16 @@ pwsh .\tools\smoke-test.ps1 -MCreatorPath "<MCreator installation>"
 
 # Build a generated workspace with Gradle caches redirected to <workspace>/caches/gradle
 pwsh .\tools\verify-workspace.ps1 -Workspace "<generated workspace>" -Tasks build
-
-# QA archive: only this build writes outside the workspace
-.\gradlew.bat build -PqaArchiveDir="<QA archive directory>"
 ```
 
 `validate.ps1` and `smoke-test.ps1` require `-MCreatorPath` (or the `MCREATOR_PATH` environment variable) pointing at the MCreator 2026.3 release installation. Their Gradle and workspace paths are resolved relative to the plugin directory.
 
-The checked-in wrapper uses Gradle 9.9.2 and keeps Gradle user files under `<workspace>/caches/gradle` unless `GRADLE_USER_HOME` is already set. The QA archive path is not hardcoded: pass `-PqaArchiveDir` only for a QA build, and keep that path out of committed files.
+The checked-in wrapper uses Gradle 9.9.2 and keeps Gradle user files under `<workspace>/caches/gradle` unless `GRADLE_USER_HOME` is already set. The build only writes under `build/`; it never installs the plugin or writes to a QA archive.
 
 ## Installation
 
 1. Run `.\gradlew.bat clean build`.
-2. The build copies `build\dist\generator-fabric-1.21.8.zip` into the MCreator plugins directory configured by `mcreator_install_dir` (or `-PmcreatorInstallDir`). The default is `..\apps\<mcreator_version>\plugins`; if the local MCreator directory has a different name, pass `-PmcreatorInstallDir=..\apps\<install>\plugins`. To install manually, copy the archive into MCreator's plugin directory and restart MCreator.
+2. The build writes `build\dist\generator-fabric-1.21.8.zip`. Copy that file manually into the MCreator plugins directory, restart MCreator, and keep a copy in the QA archive if required. The build itself does not write outside the source workspace.
 3. Create a new workspace and select **Minecraft Fabric 1.21.8 Generator**.
 4. Existing workspaces from 1.0.3.1 or older: install 1.0.4.2 first, restart MCreator, then open the workspace. The generator `subversion` is now 15; the workspace setup marker (`0.136.1/14`) no longer matches, so MCreator reruns workspacebase setup and restores `build.gradle`, `settings.gradle`, the wrapper and the other base files automatically. If the workspace was opened once with 1.0.4.2 while setup could not complete, delete `.mcreator/setupInfo` and reopen the workspace to force another setup pass.
 
